@@ -1,4 +1,5 @@
 
+# Force fresh dependency resolution
 streamlit==1.69.0
 pandas==2.3.2
 numpy==2.3.3
