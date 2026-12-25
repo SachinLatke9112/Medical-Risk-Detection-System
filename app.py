@@ -1,25 +1,51 @@
 
 import streamlit as st
-import pandas as pd
-import joblib
+import sys
+import importlib.util
 
-# Load trained model
-saved_data = joblib.load("model.pkl")
-model = saved_data["model"]
-feature_names = saved_data["feature_names"]
-
-# Page configuration
+# Page configuration must be first Streamlit command
 st.set_page_config(
     page_title="Medical Risk Detection",
     page_icon="🏥",
     layout="wide"
 )
 
-# Website heading
-st.title("🏥 Medical Risk Detection System")
+# Diagnostic information
+st.title("Medical Risk Detection System")
+
+st.write("Python version:", sys.version)
+
+joblib_spec = importlib.util.find_spec("joblib")
+
+st.write("Joblib module location:", joblib_spec)
+
+if joblib_spec is None:
+    st.error("Joblib is NOT installed in this environment.")
+    st.stop()
+
+# Import libraries
+import pandas as pd
+import joblib
+
+st.success("Joblib imported successfully!")
+
+# Load trained model
+try:
+    saved_data = joblib.load("model.pkl")
+
+    model = saved_data["model"]
+    feature_names = saved_data["feature_names"]
+
+    st.success("ML model loaded successfully!")
+
+except Exception as e:
+    st.error(f"Model loading failed: {e}")
+    st.stop()
+
+# Application interface
 st.write(
     "Enter the required health information "
-    "to generate a machine learning risk prediction."
+    "to generate a machine learning prediction."
 )
 
 st.warning(
@@ -27,7 +53,6 @@ st.warning(
     "This tool is not a medical diagnosis."
 )
 
-# Input form
 with st.form("prediction_form"):
 
     st.subheader("Patient Information")
@@ -39,7 +64,6 @@ with st.form("prediction_form"):
     for i, feature in enumerate(feature_names):
 
         with col1 if i % 2 == 0 else col2:
-
             input_values[feature] = st.number_input(
                 feature,
                 value=0.0,
@@ -62,9 +86,8 @@ with st.form("prediction_form"):
         st.write("Predicted target value:", prediction)
 
         if hasattr(model, "predict_proba"):
-            probabilities = model.predict_proba(input_df)[0]
 
-            st.write("Model output probabilities:")
+            probabilities = model.predict_proba(input_df)[0]
 
             for class_name, probability in zip(
                 model.classes_, probabilities
